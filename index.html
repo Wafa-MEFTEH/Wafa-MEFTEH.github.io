@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dr. Wafa Mefteh</title>
 <meta name="claude:search" content="Personal academic website of a computer science researcher: research themes, projects, datasets and code hosted on GitHub, publications, supervision and teaching. Deep purple and gold bands, a portrait in the header, cards for each project and dataset with a link to its GitHub repository, and a filterable list of publications.">
-<meta name="description" content="Dr. Wafa Mefteh, Researcher and Lecturer in Computer Science and Artificial Intelligence at ENIT (University of Tunis El Manar), head of the AI Engineering, Spatial Computing and Cyber Security team of the RISC Laboratory.">
+<meta name="description" content="Dr. Wafa Mefteh, Researcher and Lecturer in Computer Science and Artificial Intelligence, head of the AI Engineering, Spatial Computing and Cyber Security team of the RISC Laboratory.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -55,8 +55,8 @@ nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
   <div class="wrap">
     <div>
       <h1>Dr. Wafa Mefteh</h1>
-      <p class="role">Researcher and Lecturer in Computer Science and Artificial Intelligence · Head of the <strong>AI Engineering, Spatial Computing and Cyber Security</strong> team</p>
-      <p class="aff">RISC Laboratory (LR16ES07) · Department of Information and Communication Technologies, National Engineering School of Tunis (ENIT) · University of Tunis El Manar</p>
+      <p class="role">Researcher and Lecturer in Computer Science and Artificial Intelligence · Head of the <strong>AI Engineering, Spatial Computing and Cyber Security</strong> team at RISC Laboratory (LR16ES07)</p>
+      <p class="aff">PhD in Computer Science and Artificial Intelligence, University of Paul Sabatier Toulouse<br>Department of Information and Communication Technologies, National Engineering School of Tunis (ENIT) · University of Tunis El Manar</p>
       <div class="links">
         <a href="https://github.com/Wafa-MEFTEH">GitHub</a>
         <a class="alt" href="https://scholar.google.com/citations?user=jfGEMFwAAAAJ&amp;hl=fr">Google Scholar</a>
@@ -78,7 +78,7 @@ nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
 <div class="wrap"><div class="stats">
   <div><strong>9</strong><span>journal papers</span></div>
   <div><strong>17</strong><span>international conference papers</span></div>
-  <div><strong>3</strong><span>book chapters</span></div>
+  <div><strong>2</strong><span>book chapters</span></div>
   <div><strong>7</strong><span>PhD theses co-supervised</span></div>
   <div><strong>11</strong><span>research Masters supervised</span></div>
   <div><strong>4</strong><span>research projects</span></div>
@@ -169,19 +169,18 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 :root[data-theme=dark] .prog{color:var(--gold)}
 .box{background:var(--soft);border-radius:12px;padding:24px}
 .box h3{font-size:22px;margin-bottom:8px;color:var(--purd)}
-.box ul{margin:8px 0 0;padding-left:18px}
+.box ul{margin:8px 0 0;padding-left:18px}.masters{list-style:none;padding:0!important}.masters li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.masters li:last-child{border:0}.masters b{display:block;font-size:15px}.masters span{color:var(--mute)}
 </style>
 <section id="supervision"><div class="wrap">
   <h2>Supervision</h2>
-  <p class="lead">7 PhD theses co-supervised (3 defended, 4 in progress) and 11 research Masters supervised at ENIT and at the Faculty of Sciences of Gabès.</p>
+  <p class="lead">7 PhD theses co-supervised (3 defended, 4 in progress) and 11 research Master theses supervised.</p>
   <div class="two">
     <div class="scroll"><table>
       <thead><tr><th>PhD student</th><th>Thesis</th><th>Status</th></tr></thead>
       <tbody id="phdrows"></tbody>
     </table></div>
     <div class="box"><h3>Research Masters</h3>
-      <p>11 theses in three programmes: Intelligent Systems (FSG), Information Processing and Complexity of Living Systems (TICV) and Communication Systems (SysCOM) at ENIT.</p>
-      <ul><li>Cyber defence with cooperative agents (ransomware, DDoS, BGP hijacking, data exfiltration)</li><li>Microbiome data analysis with machine learning</li><li>Multi-agent reinforcement learning for drone swarms</li><li>Streaming data pipelines and recommendation</li></ul>
+      <ul class="masters" id="masterlist"></ul>
     </div>
   </div>
 </div></section>
@@ -197,13 +196,10 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 </style>
 <section id="teaching" class="alt-bg"><div class="wrap">
   <h2>Teaching &amp; service</h2>
-  <p class="lead">Courses at the National Engineering School of Tunis and in the AI Engineering Professional Certificate of MUST University.</p>
   <div class="courses">
-    <div class="course"><b>Object-Oriented Analysis and Design</b><span>ENIT · CartaGEN case study</span></div>
-    <div class="course"><b>Machine Learning</b><span>ENIT · Data Science Engineering</span></div>
-    <div class="course"><b>Reinforcement Learning</b><span>ENIT</span></div>
-    <div class="course"><b>Generative AI</b><span>VAE, GAN and Transformers</span></div>
-    <div class="course"><b>AI Engineering</b><span>MUST University, 2024–2026</span></div>
+    <div class="course"><b>Object-Oriented Analysis and Design</b></div>
+    <div class="course"><b>Machine Learning</b></div>
+    <div class="course"><b>Reinforcement Learning</b></div>
   </div>
   <div class="service"><h3>Scientific service</h3>
     <ul>
@@ -267,7 +263,6 @@ const pubs=[
 ['J3','<u>K. Gouasmia</u>, W. Mefteh, F. Gargouri','Self-design mobile agent based approach for road traffic data collection','Multiagent and Grid Systems, SAGE, 2024','Q3','10.1177/15741702241296433'],
 ['J2','W. Mefteh','Simulation-based design: overview about related works','Mathematics and Computers in Simulation, Elsevier, 2018','Q1','10.1016/j.matcom.2018.03.012'],
 ['J1','W. Mefteh, F. Migeon, M.-P. Gleizes, F. Gargouri','Simulation based design for adaptive multi-agent systems with the ADELFE methodology','International Journal of Agent Technologies and Systems, IGI Global, 2015','','10.4018/ijats.2015010101'],
-['B3','<u>A. Chaib</u>, <u>H. Dachraoui</u>, W. Mefteh','Ethical, Legal and Regulatory Issues (Chapter 9)','Artificial Intelligence and Cybersecurity: Towards Reliable and Resilient Autonomous Systems, ISTE','To appear',''],
 ['B2','W. Mefteh','Security and Robustness of AI Models (Chapter 6)','Artificial Intelligence and Cybersecurity: Towards Reliable and Resilient Autonomous Systems, ISTE','To appear',''],
 ['B1','N. Bonjean, W. Mefteh, M.-P. Gleizes, C. Maurel, F. Migeon','ADELFE 2.0','Handbook on Agent-Oriented Design Processes, Springer, 2014','','10.1007/978-3-642-39975-6_3'],
 ['C17','<u>A. Chaieb</u>, W. Mefteh, A. Frihida','An agentic system for cloud security: integrity-aware threat detection, dataset selection and experimental evaluation','ICAART 2027 (accepted, full paper)','CORE B',''],
@@ -303,6 +298,8 @@ const list=document.getElementById('publist');
 const show=f=>{list.innerHTML=pubs.filter(p=>f==='all'||p[0][0]===f).map(([i,a,t,v,r,d])=>`<li><span class="id">${i}</span><div><div class="t">${d?`<a href="https://doi.org/${d}">${t}</a>`:t}</div><div class="a">${a}</div><div class="v">${v}</div></div>${r?`<span class="r">${r}</span>`:''}</li>`).join('')};
 show('all');
 document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.f)}));
+const masters=[['Karima Gouasmia', 'Intelligent approach for complex data integration', '2018'], ['Islam Barchouch', 'An AI-driven business intelligence approach for e-learning', '2022'], ['Dhia Eddin Sbai', 'Matched based representation system for market recommendation', '2023'], ['Adem Klibi', 'Building a streaming data pipeline with Rust', '2023'], ['Nader Belhaj', 'Human microbiome analysis using machine learning', '2024'], ['Abderrahmen Chaib', 'Intelligent and distributed pro-active defense against ransomware attacks in cloud systems', '2024'], ['Hichem Dachraoui', 'Cooperative agent-based proactive distributed defense against BGP hijacking attacks in SD-WAN systems', '2024'], ['Rabie Bakkari', 'Cooperative multiagent reinforcement learning for drone swarms', '2024'], ['Kamel Bouallegui', 'Autonomous agent-based detection and response to data exfiltration in distributed cloud', '2025'], ['Walid Khazri', 'Intelligent autonomous agents for the detection of and response to DDoS attacks in distributed clouds', '2025'], ['Soumaya Sabbehi', 'Comparative evaluation of dimensionality reduction methods for microbiome data', '2025']];
+document.getElementById('masterlist').innerHTML=masters.map(([n,t,y])=>`<li><b>${n} <span>· ${y}</span></b>${t}</li>`).join('');
 document.getElementById('phdrows').innerHTML=phd.map(([n,t,s,d])=>`<tr><td><strong>${n}</strong></td><td>${t}</td><td class="${d?'done':'prog'}">${s}</td></tr>`).join('');
 }
 </script>
