@@ -88,7 +88,7 @@ if (SUPABASE_URL.startsWith('__')) {
   throw new Error('not configured');
 }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let session = null, me = null, recovery = false;
+let session = null, me = null, meErr = '', recovery = false;
 
 function notify(subject, fields) {
   fetch('https://api.web3forms.com/submit', {method:'POST', headers:{'Content-Type':'application/json', Accept:'application/json'},
@@ -96,7 +96,7 @@ function notify(subject, fields) {
 }
 function flash(text, kind = 'ok') {
   const m = document.createElement('div'); m.className = 'msg ' + kind; m.textContent = text;
-  app.prepend(m); m.scrollIntoView({block:'nearest'}); setTimeout(() => m.remove(), 7000);
+  app.prepend(m); m.scrollIntoView({block:'nearest'}); if (kind !== 'err') setTimeout(() => m.remove(), 7000);
 }
 function fail(e) { flash(e?.message || String(e), 'err'); }
 async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
@@ -128,7 +128,8 @@ async function render() {
   try {
     if (!session && !['signin', 'datasets'].includes(view)) return viewSignin();
     if (session && me?.status === 'blocked') { app.innerHTML = '<div class="card"><h3>Account suspended</h3><p class="muted">Please contact Dr. Mefteh.</p></div>'; return; }
-    ({signin: viewSignin, projects: viewProjects, datasets: viewDatasets, admin: () => viewAdmin(sub || 'requests'), account: viewAccount}[view] || viewSignin)();
+    if (session && !me) throw new Error(meErr ? 'Could not load your profile: ' + meErr : 'Your profile was not found. Please contact Dr. Mefteh.');
+    await ({signin: viewSignin, projects: viewProjects, datasets: viewDatasets, admin: () => viewAdmin(sub || 'requests'), account: viewAccount}[view] || viewSignin)();
   } catch (e) { app.innerHTML = ''; fail(e); }
 }
 window.addEventListener('hashchange', render);
@@ -140,7 +141,7 @@ sb.auth.onAuthStateChange(async (event, s) => {
   session = s;
   if (event === 'PASSWORD_RECOVERY') recovery = true;
   if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT', 'PASSWORD_RECOVERY', 'USER_UPDATED'].includes(event)) {
-    setTimeout(async () => { try { await loadMe(); } catch (e) { me = null; } render(); }, 0);
+    setTimeout(async () => { meErr = ''; try { await loadMe(); } catch (e) { me = null; meErr = e.message || String(e); } render(); }, 0);
   }
 });
 
