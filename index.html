@@ -30,7 +30,7 @@ section{padding:64px 0}
 nav{position:sticky;top:0;z-index:5;background:var(--pur);color:#fff}
 nav .wrap{display:flex;gap:6px;align-items:center;min-height:56px;overflow-x:auto}
 nav b{font-family:"Source Serif 4",serif;font-size:18px;margin-right:auto;white-space:nowrap;padding-right:16px}
-nav a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap;font-size:15px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap;font-size:15px}
 nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
 @media(max-width:700px){nav b{display:none}}
 </style>
@@ -112,6 +112,9 @@ dialog .act button{background:transparent;color:var(--ink);border:1.5px solid va
   <div><strong>7</strong><span>PhD theses co-supervised</span></div>
   <div><strong>11</strong><span>research Masters supervised</span></div>
   <div><strong>4</strong><span>research projects</span></div>
+  <div><strong>32</strong><span>end-of-studies projects (PFE)</span></div>
+  <div><strong>14</strong><span>end-of-second-year projects (PFA2)</span></div>
+  <div><strong>19</strong><span>end-of-first-year projects (PFA1)</span></div>
 </div></div>
 
 <style>
@@ -230,8 +233,14 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 </div></section>
 
 <style>
-.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.course{border-left:4px solid var(--gold);padding:6px 0 6px 16px}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 24px}
+.course{border-left:4px solid var(--gold);padding:6px 0 6px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.course p{margin:0;font-size:15px}
+.cmeta{color:var(--mute);font-size:14px}
+.syl{width:100%}
+.syl summary{cursor:pointer;font-weight:600;color:var(--purd);min-height:44px;display:flex;align-items:center}
+.syl ol{margin:0 0 6px;padding-left:20px;font-size:15px}
+.syl li{margin-bottom:6px}.syl b{display:inline;font-size:inherit}
 .course b{display:block;font-size:17px}
 .course span{color:var(--mute);font-size:15px}
 .cbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:8px;background:var(--pur);color:#fff;text-decoration:none;font-weight:600;font-size:15px}.cbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -241,11 +250,15 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 </style>
 <section id="teaching" class="alt-bg"><div class="wrap">
   <h2>Teaching</h2>
-  <p class="lead">Materials, homework and projects are on Google Classroom. Access is by class code: students, ask me for the code of your class.</p>
+  <p class="lead wide">Materials, homework and projects are on Google Classroom. Access is by class code: students, ask me for the code of your class.</p>
   <div class="courses">
-    <div class="course"><b>Object-Oriented Analysis and Design</b><a class="cbtn" href="https://classroom.google.com/c/NTU0NzMyMzA0OTQ0">Course materials &amp; submissions</a></div>
-    <div class="course"><b>Machine Learning</b><a class="cbtn" href="https://classroom.google.com/c/NDA3MzUwMjA4Njky">Course materials &amp; submissions</a></div>
-    <div class="course"><b>Reinforcement Learning</b><a class="cbtn" href="https://classroom.google.com/c/NDA3MzUwMjA4NzEy">Course materials &amp; submissions</a></div>
+    <div class="course"><b>Object-Oriented Analysis and Design</b><span class="cmeta">14 weeks · 3 hours per week · second-year engineering students</span><p>Follows the path of a software project, from requirements to architecture, with a project-based approach: every concept is applied right away to the year's mini-project, built progressively by the students as an analysis model, a design model and a final model.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Modeling:</b> modeling principles and an overview of UML</li><li><b>Analysis:</b> requirements, use cases, activity diagrams and system sequence diagrams</li><li><b>Design:</b> internal architecture, class diagrams, modules and microservices, component and deployment diagrams</li><li><b>AI for modeling:</b> AI-based tools to generate and review UML models</li></ol></details><a class="cbtn" href="https://classroom.google.com/c/NTU0NzMyMzA0OTQ0">Course materials &amp; submissions</a></div>
+    <div class="course"><b>Machine Learning</b><span class="cmeta">7 weeks · 3 hours per week · third-year engineering students in Data Science</span><p>The theoretical foundations and the mathematics behind classical machine learning. Sessions are discussions: teams prepare, present and explain an algorithm, and the class questions and refines their understanding.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Foundations:</b> learning paradigms and exploratory data analysis</li><li><b>Classification:</b> k-nearest neighbors, Naive Bayes, logistic regression, decision trees, support vector machines and ensemble methods</li><li><b>Regression:</b> linear and polynomial regression, and regularization</li><li><b>Clustering:</b> k-means, hierarchical and density-based clustering, and dimensionality reduction</li><li><b>Model evaluation:</b> performance metrics, cross-validation, the bias-variance trade-off and model selection</li></ol></details><a class="cbtn" href="https://classroom.google.com/c/NDA3MzUwMjA4Njky">Course materials &amp; submissions</a></div>
+    <div class="course"><b>Reinforcement Learning</b><span class="cmeta">7 weeks · 3 hours per week · third-year engineering students in Telecommunications</span><p>Artificial intelligence through reinforcement learning, where an agent learns to make decisions by interacting with its environment. Each method is explained on a concrete problem, then implemented by the students in a notebook.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>The reinforcement learning framework:</b> states, actions, rewards and policies, and the balance between exploration and exploitation</li><li><b>Markov Decision Processes:</b> sequential decision problems, the Bellman equations, policy and value iteration</li><li><b>Monte Carlo and Temporal-Difference methods:</b> first-visit and every-visit Monte Carlo with a Q-table, then SARSA and Q-learning</li><li><b>Approximation and policy-based methods:</b> value function approximation and an introduction to policy-based learning</li><li><b>Mini-project:</b> the application of these methods to a simple real-world task</li></ol></details><a class="cbtn" href="https://classroom.google.com/c/NDA3MzUwMjA4NzEy">Course materials &amp; submissions</a></div>
+    <div class="course"><b>Distributed Systems</b><span class="cmeta">7 weeks · 3 hours per week · third-year engineering students in Software Engineering</span><p>The issues involved in building software for distributed systems, with a focus on multi-agent systems as a way to design decentralized systems of autonomous, cooperating components. Each concept is followed by an implementation lab on an agent platform, and teams develop a multi-agent application from design to simulation.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Fundamentals of distributed systems:</b> models, communication, and the main design issues and trade-offs</li><li><b>Agents:</b> from objects to agents, agent-oriented programming and design, agent architectures and behaviors</li><li><b>Communication and coordination:</b> agent communication languages, interaction protocols, coordination, cooperation and negotiation</li><li><b>Team project:</b> the development and simulation of a multi-agent application</li></ol></details></div>
+    <div class="course"><b>Distributed Databases</b><span class="cmeta">7 weeks · 3 hours per week · third-year engineering students in Software Engineering</span><p>The issues raised by distributing data over several sites, to design and manage the distributed data layers of today's information systems and cloud applications. Concepts are introduced through realistic case studies, then practiced in tutorials where students fragment, allocate and optimize realistic schemas.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Introduction:</b> from centralized to distributed databases, and the architectures of distributed database systems</li><li><b>Distributed design:</b> horizontal, vertical and hybrid fragmentation, and data allocation</li><li><b>Distributed query processing:</b> the processing and optimization of queries over fragmented data</li><li><b>Replication:</b> replication strategies and replica consistency</li><li><b>Distributed transactions:</b> concurrency control, reliability, commit protocols and recovery</li></ol></details></div>
+    <div class="course"><b>Machine and Deep Learning Implementation</b><span class="cmeta">7 weeks · 3 hours per week · third-year engineering students in Data Science</span><p>An engineering view of machine learning: how to build, evaluate and deploy a complete solution. Each team chooses a problem and a dataset and builds an end-to-end solution through regular milestones: a data pipeline, a benchmark of models and libraries, a deployed model and a final defense.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Project lifecycle and data preparation:</b> the stages of a machine learning project, and data collection, cleaning and preparation</li><li><b>Feature engineering and pipelines:</b> the construction of features and of reproducible data pipelines</li><li><b>Model selection and benchmarking:</b> cross-validation, hyperparameter tuning, automated machine learning, and the benchmarking of libraries and models</li><li><b>Deployment and serving:</b> model packaging, prediction APIs, serving and monitoring</li><li><b>Team project:</b> the integration, deployment and defense of the project</li></ol></details></div>
+    <div class="course"><b>Generative AI and Large Language Models</b><span class="cmeta">7 weeks · 3 hours per week</span><p>The models that generate new data, from variational autoencoders and generative adversarial networks to Transformers and the large language models built on them, and how to use them in applications.</p><details class="syl"><summary>Syllabus</summary><ol><li><b>Generative AI models:</b> variational autoencoders (VAE), generative adversarial networks (GAN) and Transformers</li><li><b>Large language models:</b> pre-training, attention and the architecture of LLMs</li><li><b>Using LLMs:</b> prompt engineering, fine-tuning and retrieval-augmented generation (RAG)</li><li><b>Project:</b> the design of an application built on a generative model</li></ol></details></div>
   </div>
   
 </div></section>
