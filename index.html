@@ -274,16 +274,61 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 .contact a{color:#fff}
 footer{background:#3c1b52;color:#d9c6e6;font-size:14px;padding:22px 0}
 @media(max-width:520px){.contact dl{grid-template-columns:1fr}.contact dd{margin-bottom:8px}}
+.contact .cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:start}
+@media(max-width:860px){.contact .cgrid{grid-template-columns:1fr}}
+.cform{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:22px}
+.cform h3{margin:0 0 14px;color:#fff;font-size:1.1rem}
+.cform .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.cform .row{grid-template-columns:1fr}}
+.cform label{display:block;font-size:.85rem;color:#e6d6f0;margin:0 0 12px}
+.cform input,.cform select,.cform textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px 11px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:#fff;color:#222;font:inherit;font-size:.95rem}
+.cform textarea{min-height:130px;resize:vertical}
+.cform input:focus,.cform select:focus,.cform textarea:focus{outline:2px solid #F26619;outline-offset:1px}
+.cform .hp{position:absolute;left:-9999px}
+.cform button{background:#F26619;color:#fff;border:0;border-radius:6px;padding:10px 22px;font:inherit;font-weight:600;cursor:pointer}
+.cform button:disabled{opacity:.6;cursor:wait}
+.cform .msg{margin:12px 0 0;font-size:.92rem;min-height:1.2em}
+.cform .msg.ok{color:#c9f2d0}.cform .msg.err{color:#ffd2c2}
 </style>
 <section id="contact" class="contact"><div class="wrap">
   <h2>Contact</h2>
-  <p class="lead">For collaborations, PhD and Master supervision, or access to a dataset.</p>
+  <p class="lead">For collaborations, supervision (PhD, Master, PFE, PFA2 and PFA1 projects), or access to a dataset.</p>
+  <div class="cgrid"><div>
   <dl>
     <dt>Email</dt><dd><a href="mailto:wafa.mefteh@enit.utm.tn">wafa.mefteh@enit.utm.tn</a></dd>
     <dt>Work phone</dt><dd><a href="tel:+21670014513">+216 70 01 45 13</a></dd>
     <dt>Address</dt><dd>RISC Laboratory, National Engineering School of Tunis, BP 37, Le Belvédère, 1002 Tunis, Tunisia</dd>
     <dt>Profiles</dt><dd><a href="https://github.com/Wafa-MEFTEH">GitHub</a> · <a href="https://scholar.google.com/citations?user=jfGEMFwAAAAJ&amp;hl=fr">Google Scholar</a> · <a href="https://orcid.org/0000-0002-3543-885X">ORCID 0000-0002-3543-885X</a> · <a href="https://www.linkedin.com/in/wafa-mefteh">LinkedIn</a></dd>
   </dl>
+  </div>
+  <form class="cform" id="cform" action="https://formsubmit.co/wafa.mefteh@enit.utm.tn" method="POST">
+    <h3>Send me a message</h3>
+    <div class="row">
+      <label>Name<input name="name" required autocomplete="name"></label>
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    </div>
+    <div class="row">
+      <label>Subject<select name="topic" id="ctopic" required>
+        <option value="" selected disabled>Choose a subject</option>
+        <option>PhD supervision request</option>
+        <option>Research Master supervision request</option>
+        <option>PFE (final-year project) supervision request</option>
+        <option>PFA1 / PFA2 project supervision request</option>
+        <option>Research collaboration</option>
+        <option>Dataset or code access</option>
+        <option>Teaching or course question</option>
+        <option>Invitation (talk, review, committee)</option>
+        <option>Other</option>
+      </select></label>
+      <label>Affiliation (optional)<input name="affiliation" autocomplete="organization"></label>
+    </div>
+    <label id="cother" hidden>Specify the subject<input name="subject_detail"></label>
+    <label>Message<textarea name="message" required></textarea></label>
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">Send message</button>
+    <p class="msg" id="cmsg" role="status"></p>
+  </form>
+  </div>
 </div></section>
 <div class="band"></div>
 <footer><div class="wrap">© 2026 Wafa Mefteh · RISC Laboratory · ENIT · University of Tunis El Manar</div></footer>
@@ -371,6 +416,20 @@ document.getElementById('pferows').innerHTML=pfe.map(([n,t])=>`<tr><td><strong>$
 document.getElementById('pfa2list').innerHTML=pfa2.map(t=>`<li>${esc(t)}</li>`).join('');
 document.getElementById('pfa1list').innerHTML=pfa1.map(t=>`<li>${esc(t)}</li>`).join('');
 document.getElementById('phdrows').innerHTML=phd.map(([n,t,s,d])=>`<tr><td><strong>${n}</strong></td><td>${t}</td><td class="${d?'done':'prog'}">${s}</td></tr>`).join('');
+
+const cf=document.getElementById('cform'),ct=document.getElementById('ctopic'),co=document.getElementById('cother'),cm=document.getElementById('cmsg');
+ct.addEventListener('change',()=>{co.hidden=ct.value!=='Other';co.querySelector('input').required=!co.hidden});
+cf.addEventListener('submit',async e=>{
+ e.preventDefault();const b=cf.querySelector('button');b.disabled=true;cm.className='msg';cm.textContent='Sending…';
+ const d=Object.fromEntries(new FormData(cf));
+ const subj=d.topic==='Other'&&d.subject_detail?d.subject_detail:d.topic;
+ d._subject='[Website] '+subj+' from '+d.name;d._replyto=d.email;d._template='table';d._captcha='false';
+ try{const r=await fetch('https://formsubmit.co/ajax/wafa.mefteh@enit.utm.tn',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&String(j.success)!=='false'){cm.className='msg ok';cm.textContent='Thank you, your message has been sent. I will reply by email.';cf.reset();co.hidden=true}
+  else throw 0}
+ catch(_){cm.className='msg err';cm.innerHTML='The message could not be sent. Please write to <a href="mailto:wafa.mefteh@enit.utm.tn">wafa.mefteh@enit.utm.tn</a>.'}
+ b.disabled=false});
 }
 </script>
 </body>
