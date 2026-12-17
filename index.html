@@ -19,6 +19,7 @@ a{color:var(--purd)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 section{padding:64px 0}
 .lead{color:var(--mute);max-width:68ch;margin:10px 0 28px}
+.lead.wide{max-width:none}
 .scroll{overflow-x:auto}html{scroll-padding-top:64px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
@@ -124,7 +125,7 @@ dialog .act button{background:transparent;color:var(--ink);border:1.5px solid va
 </style>
 <section id="research"><div class="wrap">
   <h2>Research</h2>
-  <p class="lead">My research addresses complexity from two complementary angles: the complexity of the data that real-world systems produce, and the complexity of the systems themselves.</p>
+  <p class="lead wide">My research addresses complexity from two complementary angles: the complexity of the data that real-world systems produce, and the complexity of the systems themselves.</p>
   <div class="pillars">
     <div class="pillar"><small>Pillar 1</small><h3>Tackling data complexity</h3><p>Models and methods to extract knowledge from data that classical flat representations cannot handle: multidimensional, sequential and temporal, multimodal and geospatial data.</p></div>
     <div class="pillar"><small>Pillar 2</small><h3>Tackling systems complexity</h3><p>Complex systems as collections of interacting autonomous entities, from agent-based modeling and simulation and multi-agent systems to agentic AI built on large and small language models (LLM/SLM).</p></div>
@@ -157,7 +158,7 @@ dialog .act button{background:transparent;color:var(--ink);border:1.5px solid va
 </style>
 <section id="code"><div class="wrap">
   <h2>Datasets &amp; code</h2>
-  <p class="lead">Datasets produced in our work and the implementations behind the papers, each in its own GitHub repository with a README, a licence and the paper to cite.</p>
+  <p class="lead wide">Datasets produced in our work and the implementations behind the papers, each in its own GitHub repository with a README, a licence and the paper to cite.</p>
   <div class="grid" id="repogrid"></div>
 </div></section>
 
@@ -197,20 +198,34 @@ th{color:var(--mute);font-weight:500;font-size:14px}
 :root[data-theme=dark] .prog{color:var(--gold)}
 .box{background:var(--soft);border-radius:12px;padding:24px}
 .box h3{font-size:22px;margin-bottom:8px;color:var(--purd)}
-.box ul{margin:8px 0 0;padding-left:18px}.masters{list-style:none;padding:0!important}.masters li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.masters li:last-child{border:0}.masters b{display:block;font-size:15px}.masters span{color:var(--mute)}
+.box ul{margin:8px 0 0;padding-left:18px}
+.sub{font-size:24px;color:var(--purd);margin:32px 0 10px}
+.proj{border:1px solid var(--line);border-radius:10px;margin:12px 0;background:var(--bg)}
+.proj summary{cursor:pointer;padding:0 18px;min-height:52px;display:flex;align-items:center;font-weight:600;color:var(--purd)}
+.proj summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.proj[open] summary{border-bottom:1px solid var(--line)}
+.proj table,.proj .plist{margin:0}
+.proj td,.proj th{padding-left:18px}
+.plist{list-style:none;padding:6px 18px 10px;columns:2 320px}
+.plist li{padding:7px 0;border-bottom:1px solid var(--line);break-inside:avoid;font-size:15px}.masters{list-style:none;padding:0!important}.masters li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}.masters li:last-child{border:0}.masters b{display:block;font-size:15px}.masters span{color:var(--mute)}
 </style>
 <section id="supervision"><div class="wrap">
   <h2>Supervision</h2>
-  <p class="lead">7 PhD theses co-supervised (3 defended, 4 in progress) and 11 research Master theses supervised.</p>
-  <div class="two">
-    <div class="scroll"><table>
-      <thead><tr><th>PhD student</th><th>Thesis</th><th>Status</th></tr></thead>
-      <tbody id="phdrows"></tbody>
-    </table></div>
-    <div class="box"><h3>Research Masters</h3>
-      <ul class="masters" id="masterlist"></ul>
-    </div>
-  </div>
+  <p class="lead wide">7 PhD theses co-supervised (3 defended, 4 in progress), 11 research Master theses, and engineering projects at every stage of the curriculum since 2021: 19 end-of-first-year projects (PFA1), 14 end-of-second-year projects (PFA2) and 32 end-of-studies projects (PFE).</p>
+  <h3 class="sub">PhD theses</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>PhD student</th><th>Thesis</th><th>Status</th></tr></thead>
+    <tbody id="phdrows"></tbody>
+  </table></div>
+  <h3 class="sub">Research Master theses</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>Master student</th><th>Thesis</th><th>Year</th></tr></thead>
+    <tbody id="masterrows"></tbody>
+  </table></div>
+  <h3 class="sub">Engineering projects</h3>
+  <details class="proj"><summary>End-of-studies projects (PFE) · 32</summary><div class="scroll"><table><thead><tr><th>Student</th><th>Project</th></tr></thead><tbody id="pferows"></tbody></table></div></details>
+  <details class="proj"><summary>End-of-second-year projects (PFA2) · 14</summary><ul class="plist" id="pfa2list"></ul></details>
+  <details class="proj"><summary>End-of-first-year projects (PFA1) · 19</summary><ul class="plist" id="pfa1list"></ul></details>
 </div></section>
 
 <style>
@@ -331,8 +346,15 @@ const list=document.getElementById('publist');
 const show=f=>{list.innerHTML=pubs.filter(p=>f==='all'||p[0][0]===f).map(([i,a,t,v,r,d])=>`<li><span class="id">${i}</span><div><div class="t">${d?`<a href="https://doi.org/${d}">${t}</a>`:t}</div><div class="a">${a}</div><div class="v">${v}</div></div>${r?`<span class="r">${r}</span>`:''}</li>`).join('')};
 show('all');
 document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(b.dataset.f)}));
-const masters=[['Karima Gouasmia', 'Intelligent approach for complex data integration', '2018'], ['Islam Barchouch', 'An AI-driven business intelligence approach for e-learning', '2022'], ['Dhia Eddin Sbai', 'Matched based representation system for market recommendation', '2023'], ['Adem Klibi', 'Building a streaming data pipeline with Rust', '2023'], ['Nader Belhaj', 'Human microbiome analysis using machine learning', '2024'], ['Abderrahmen Chaib', 'Intelligent and distributed pro-active defense against ransomware attacks in cloud systems', '2024'], ['Hichem Dachraoui', 'Cooperative agent-based proactive distributed defense against BGP hijacking attacks in SD-WAN systems', '2024'], ['Rabie Bakkari', 'Cooperative multiagent reinforcement learning for drone swarms', '2024'], ['Kamel Bouallegui', 'Autonomous agent-based detection and response to data exfiltration in distributed cloud', '2025'], ['Walid Khazri', 'Intelligent autonomous agents for the detection of and response to DDoS attacks in distributed clouds', '2025'], ['Soumaya Sabbehi', 'Comparative evaluation of dimensionality reduction methods for microbiome data', '2025']];
-document.getElementById('masterlist').innerHTML=masters.map(([n,t,y])=>`<li><b>${n} <span>· ${y}</span></b>${t}</li>`).join('');
+const masters=[["Karima Gouasmia", "Intelligent approach for complex data integration", "2018"], ["Islam Barchouch", "An AI-driven business intelligence approach for e-learning", "2022"], ["Dhia Eddin Sbai", "Matched based representation system for market recommendation", "2023"], ["Adem Klibi", "Building a streaming data pipeline with Rust", "2023"], ["Nader Belhaj", "Human microbiome analysis using machine learning", "2024"], ["Abderrahmen Chaib", "Intelligent and distributed pro-active defense against ransomware attacks in cloud systems", "2024"], ["Hichem Dachraoui", "Cooperative agent-based proactive distributed defense against BGP hijacking attacks in SD-WAN systems", "2024"], ["Rabie Bakkari", "Cooperative multiagent reinforcement learning for drone swarms", "2024"], ["Kamel Bouallegui", "Autonomous agent-based detection and response to data exfiltration in distributed cloud", "2025"], ["Walid Khazri", "Intelligent autonomous agents for the detection of and response to DDoS attacks in distributed clouds", "2025"], ["Soumaya Sabbehi", "Comparative evaluation of dimensionality reduction methods for microbiome data", "2025"]];
+const pfe=[["Mohamed Amine Houidi", "Development of a GDPR Request Management and Tracking Portal"], ["Maher Fadhlaoui", "Development of a Management and Planning Platform for Online and In-Person Events"], ["Wassim Akacha", "Design and Implementation of a Microservice to Secure the Upload Process"], ["Chaima Gam", "Security Kids Application"], ["Isslem Barchouch", "Application of an AI-driven BI Approach within the context of E-Learning"], ["Wissem Wassar", "Design and development of a candidate management application on Sirius-HR"], ["Bochra Bouzekri", "Development of an Anapath (anatomopathology) Module for Managing Samples in a Clinical Trial"], ["Rayen Abida", "Design and Development of a Customer Identity Verification Application"], ["Chaima Hajtaher", "A Web Scraping and Deep Learning-Based Solution for Car Sales Prediction"], ["Ranim Taktak", "Chatbot as an Enterprise Solution"], ["Chayma Mlouki", "Development of a Cultural Platform \"EDUCAWAYS\""], ["Wala Chaaben", "Billing Workflow Automation"], ["Ikram Cherif", "Billing Data Integration System"], ["Dhia-Eddine Sebai", "Develop a Platform for Prospecting IT Services"], ["Imed Ben Naji", "Development and Deployment of a Social Media Management Platform"], ["Salma Cheour", "Harmonize the Experience of Data Mesh Product"], ["Nada Ben Amor", "Integration of Proprietary Machine Learning (BYO-ML) into Microsoft Sentinel"], ["Oussema Ben Brahim", "Design and Implementation of the Integration of Data Providers into the Amalthea Platform"], ["Noursène Drine", "Development of a Speech-to-Text System and Billing Dashboard"], ["Mouetaz Bouazizi", "AI-Based Road Management Software"], ["Mariam Azzouz", "3D Avatar Generation"], ["Firas Khemir", "Design and Implementation of an Automated Big Data Solution for Processing and Analyzing Charging System Data"], ["Amen Allah Berrejeb", "Development and Enhancement of Deepvolt Location Intelligent Assistant Models"], ["Adam Kelibi", "Building a Streaming Data Pipeline with Rust"], ["Wiem Ben Mansour", "Development of a Recruitment and HR Management Platform"], ["Ichrak Siala", "Application of AI Methods for the Analysis of Conversation Transcripts produced within the Framework of the RESSENTI Project"], ["Mohamed Dhia Sadkaoui", "Administration and Configuration of SAP System Using SAP LaMa"], ["Med Rabii Baccari", "RAG Assistant for L1 Support Engineers"], ["Fatma Missaoui", "AVS validation assistance using AI: autofill campaign demands and RMV checklists with verdict generation and test prioritization"], ["Fida Khammassi", "Transport Management System: Geolocation and Intelligent Optimization"], ["Yousra Ben Aissa", "Frontend Redesign and Backend Modernization of Grizzly API"], ["Wael Etteyeb", "A Solution for Optimizing Production Processes Using a Multi-Agent System"]];
+const pfa1=["Multi-Agent Systems Methodologies", "Agent-Oriented Platforms", "Artificial Intelligence in Musical Composition", "Distributed Artificial Intelligence", "Machine Learning Optimization Methods", "Business Intelligence Approaches", "Evolution of AI Techniques", "Reinforcement Learning With Multi-Agent Systems", "Machine Learning for Big Data Analysis", "Exploring Reinforcement Learning", "Exploring MLOps", "Exploring Generative AI", "Sentiment Analysis", "Agentic AI", "AI-Based Anomaly Detection for Enterprise Cloud Environment Security", "Microbiome-Based IBD Detection", "Generative Agentic AI in Disaster and Emergency Cartography", "Building Detection from Satellite Imagery", "Tiny Machine Learning for Smart Agriculture"];
+const pfa2=["Mobile Application for Creating a Music Composer", "Multi-Agent Simulation for a Chess Game", "Multi-Agent Simulation and Implementation for E-Commerce", "Multi-Agent Simulation for a Football Game", "A Machine-Learning based Prototype for Diseases Detection", "Intelligent Web Platform for Electronic Voting", "An Intelligent Web based Platform for E-Recruiting", "Geospatial Machine Learning: Land Cover Segmentation", "Web Application for Detecting Rabies in Dogs", "Personalized Career Guidance Using AI: Implementation of a Smart Web Platform", "DDoS Attack Detection Using Reinforcement Learning", "Risk-Aware Optimal Execution using Deep Reinforcement Learning", "A Hybrid Content-Based Recommendation Engine for Location Discovery (Plan Z)", "From Network Diagrams to Deployable Cloud Infrastructure: A Multimodal AI-Based Approach"];
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('masterrows').innerHTML=masters.map(([n,t,y])=>`<tr><td><strong>${n}</strong></td><td>${t}</td><td class="done">${y}</td></tr>`).join('');
+document.getElementById('pferows').innerHTML=pfe.map(([n,t])=>`<tr><td><strong>${esc(n)}</strong></td><td>${esc(t)}</td></tr>`).join('');
+document.getElementById('pfa2list').innerHTML=pfa2.map(t=>`<li>${esc(t)}</li>`).join('');
+document.getElementById('pfa1list').innerHTML=pfa1.map(t=>`<li>${esc(t)}</li>`).join('');
 document.getElementById('phdrows').innerHTML=phd.map(([n,t,s,d])=>`<tr><td><strong>${n}</strong></td><td>${t}</td><td class="${d?'done':'prog'}">${s}</td></tr>`).join('');
 }
 </script>
