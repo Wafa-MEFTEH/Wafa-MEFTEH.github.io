@@ -299,7 +299,8 @@ footer{background:#3c1b52;color:#d9c6e6;font-size:14px;padding:22px 0}
     <dt>Profiles</dt><dd><a href="https://github.com/Wafa-MEFTEH">GitHub</a> · <a href="https://scholar.google.com/citations?user=jfGEMFwAAAAJ&amp;hl=fr">Google Scholar</a> · <a href="https://orcid.org/0000-0002-3543-885X">ORCID 0000-0002-3543-885X</a> · <a href="https://www.linkedin.com/in/wafa-mefteh">LinkedIn</a></dd>
   </dl>
   </div>
-  <form class="cform" id="cform" action="https://formsubmit.co/wafa.mefteh@enit.utm.tn" method="POST">
+  <form class="cform" id="cform" action="https://api.web3forms.com/submit" method="POST">
+    <input type="hidden" name="access_key" value="40063b88-f2ae-45c8-b8c9-0064effad3cc">
     <h3>Send me a message</h3>
     <div class="row">
       <label>Name<input name="name" required autocomplete="name"></label>
@@ -322,7 +323,7 @@ footer{background:#3c1b52;color:#d9c6e6;font-size:14px;padding:22px 0}
     </div>
     <label id="cother" hidden>Specify the subject<input name="subject_detail"></label>
     <label>Message<textarea name="message" required></textarea></label>
-    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <button type="submit">Send message</button>
     <p class="msg" id="cmsg" role="status"></p>
   </form>
@@ -421,10 +422,10 @@ cf.addEventListener('submit',async e=>{
  e.preventDefault();const b=cf.querySelector('button');b.disabled=true;cm.className='msg';cm.textContent='Sending…';
  const d=Object.fromEntries(new FormData(cf));
  const subj=d.topic==='Other'&&d.subject_detail?d.subject_detail:d.topic;
- d._subject='[Website] '+subj+' from '+d.name;d._replyto=d.email;d._template='table';d._captcha='false';
- try{const r=await fetch('https://formsubmit.co/ajax/wafa.mefteh@enit.utm.tn',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});
+ if(d.botcheck){b.disabled=false;return}delete d.botcheck;d.subject='[Website] '+subj+' from '+d.name;d.from_name='Website: '+d.name;d.replyto=d.email;
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)});
   const j=await r.json().catch(()=>({}));
-  if(r.ok&&String(j.success)!=='false'){cm.className='msg ok';cm.textContent='Thank you, your message has been sent. I will reply by email.';cf.reset();co.hidden=true}
+  if(r.ok&&j.success){cm.className='msg ok';cm.textContent='Thank you, your message has been sent. I will reply by email.';cf.reset();co.hidden=true}
   else throw 0}
  catch(_){cm.className='msg err';cm.textContent='The message could not be sent. Please try again in a few minutes.'}
  b.disabled=false});
