@@ -66,7 +66,7 @@ cite{font-style:normal;font-size:13px;display:block;background:var(--soft);paddi
 <header><div class="in"><b>Dr. Wafa Mefteh<small>Student &amp; dataset portal</small></b><span id="who"></span><a href="../">← Main website</a></div></header>
 <nav class="tabs" id="tabs"></nav>
 <main id="app"><p class="muted">Loading…</p></main>
-<datalist id="classes"><option value="1AINFO"><option value="2AINFO"><option value="3AINFO"><option value="DASIC2027"><option value="DASIC2028"><option value="Research Master"><option value="PhD"></datalist>
+<datalist id="classes"><option value="2AINFO"><option value="3AINFO"><option value="3ATEL"><option value="Research Master"><option value="PhD"></datalist>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -84,6 +84,20 @@ const fmtDT = d => d ? new Date(d).toLocaleString('en-GB', {day:'numeric', month
 const one = x => Array.isArray(x) ? x[0] : x;
 const CAT = {student:'Student', team:'Team member', external:'External researcher'};
 const safeName = n => n.normalize('NFKD').replace(/[^\w.\-]+/g, '_').slice(-80);
+const CLASSES = ['2AINFO', '3AINFO', '3ATEL', 'Research Master', 'PhD'];
+// Class picker: list + "Other" box shown only when Other is chosen
+function classField(v = '', req = false) {
+  const other = v && !CLASSES.includes(v);
+  return `<label class="clw">Class<select name="class_sel" ${req ? 'required' : ''}><option value="" ${v ? '' : 'selected'} disabled>Choose your class</option>${CLASSES.map(c => `<option ${c === v ? 'selected' : ''}>${c}</option>`).join('')}<option value="__other" ${other ? 'selected' : ''}>Other</option></select></label>
+    <label class="clo" ${other ? '' : 'hidden'}>Specify your class<input name="class_other" maxlength="40" value="${other ? h(v) : ''}" ${other ? 'required' : ''}></label>`;
+}
+function wireClass(root) {
+  root.querySelectorAll('select[name=class_sel]').forEach(s => {
+    const o = s.closest('label').nextElementSibling, i = o.querySelector('input');
+    s.onchange = () => { o.hidden = s.value !== '__other'; i.required = s.value === '__other'; if (!o.hidden) i.focus(); };
+  });
+}
+const readClass = d => d.class_sel === '__other' ? (d.class_other || '').trim() : (d.class_sel || '');
 
 if (SUPABASE_URL.startsWith('__')) {
   app.innerHTML = '<div class="card"><h3>Portal not configured yet</h3><p class="muted">The database connection has not been set up.</p></div>';
@@ -159,7 +173,7 @@ function viewSignin(mode = 'in') {
           <option value="student">A student supervised by Dr. Mefteh (PhD, Master, PFE, PFA)</option>
           <option value="team">A member of the AISCS team / RISC Laboratory</option>
           <option value="external">An external researcher (dataset access)</option></select></label>
-        <label id="clw">Class<input name="class_name" maxlength="40" placeholder="e.g. 2AINFO, DASIC2027" list="classes"></label>
+        <div id="clw">${classField('', true)}</div>
         <label>Institution / affiliation<input name="affiliation" maxlength="200" autocomplete="organization"></label>` : ''}
       <label>Email<input name="email" type="email" required autocomplete="email"></label>
       ${mode !== 'reset' ? `<label>Password<input name="password" type="password" required minlength="8" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"></label>` : ''}
@@ -171,7 +185,11 @@ function viewSignin(mode = 'in') {
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => viewSignin(b.dataset.m));
   const fp = document.getElementById('fp'); if (fp) fp.onclick = () => viewSignin('reset');
   const cs = app.querySelector('select[name=category]'), clw = document.getElementById('clw');
-  if (cs && clw) { const t = () => { clw.hidden = cs.value !== 'student'; clw.querySelector('input').required = cs.value === 'student'; }; cs.onchange = t; t(); }
+  if (cs && clw) {
+    wireClass(clw); const sel = clw.querySelector('select'), oth = clw.querySelector('.clo input');
+    const t = () => { const st = cs.value === 'student'; clw.hidden = !st; sel.required = st; oth.required = st && sel.value === '__other'; };
+    cs.onchange = t; t();
+  }
   document.getElementById('f').onsubmit = async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const btn = e.target.querySelector('button[type=submit]'); busy(btn, true);
     try {
@@ -179,8 +197,8 @@ function viewSignin(mode = 'in') {
         await q(sb.auth.signInWithPassword({email: d.email, password: d.password}));
       } else if (mode === 'up') {
         const r = await q(sb.auth.signUp({email: d.email, password: d.password,
-          options: {emailRedirectTo: base, data: {full_name: d.full_name, affiliation: d.affiliation, category: d.category, class_name: d.category === 'student' ? (d.class_name || '') : ''}}}));
-        notify(`New account: ${d.full_name} (${CAT[d.category]}${d.category === 'student' && d.class_name ? ', ' + d.class_name.toUpperCase() : ''})`, {name: d.full_name, email: d.email, affiliation: d.affiliation, category: CAT[d.category], class: d.category === 'student' ? d.class_name : ''});
+          options: {emailRedirectTo: base, data: {full_name: d.full_name, affiliation: d.affiliation, category: d.category, class_name: d.category === 'student' ? readClass(d) : ''}}}));
+        notify(`New account: ${d.full_name} (${CAT[d.category]}${d.category === 'student' && readClass(d) ? ', ' + readClass(d) : ''})`, {name: d.full_name, email: d.email, affiliation: d.affiliation, category: CAT[d.category], class: d.category === 'student' ? readClass(d) : ''});
         if (!r.session) { app.innerHTML = `<div class="auth"><div class="card"><h3>Check your email</h3><p>We sent a confirmation link to <b>${h(d.email)}</b>. Click it to activate your account, then sign in.</p></div></div>`; }
       } else {
         await q(sb.auth.resetPasswordForEmail(d.email, {redirectTo: base}));
@@ -200,13 +218,15 @@ function viewNewPassword() {
 async function viewAccount() {
   app.innerHTML = `<div class="card" style="max-width:560px"><h3>My account</h3><p class="muted small">${h(me.email)} · ${CAT[me.category] || ''}${me.is_admin ? ' · Administrator' : ''}</p>
     <form id="f"><label>Full name<input name="full_name" value="${h(me.full_name)}" required maxlength="120"></label>
-    ${me.category === 'student' ? `<label>Class<input name="class_name" value="${h(me.class_name || '')}" maxlength="40" placeholder="e.g. 2AINFO, DASIC2027" list="classes"></label>` : ''}
+    ${me.category === 'student' ? classField(me.class_name || '') : ''}
     <label>Institution / affiliation<input name="affiliation" value="${h(me.affiliation)}" maxlength="200"></label><button>Save</button></form>
     <details><summary>Change password</summary><form id="pw" style="margin-top:10px"><label>New password<input name="p" type="password" minlength="8" required autocomplete="new-password"></label><button class="sec">Change password</button></form></details></div>`;
   document.getElementById('f').onsubmit = async e => {
-    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if ('class_name' in d) d.class_name = d.class_name.trim().toUpperCase();
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    if ('class_sel' in d) { d.class_name = readClass(d); } delete d.class_sel; delete d.class_other;
     try { await q(sb.from('profiles').update(d).eq('id', me.id)); await loadMe(); drawTabs('account'); flash('Saved.'); } catch (err) { fail(err); }
   };
+  wireClass(app);
   document.getElementById('pw').onsubmit = async e => {
     e.preventDefault(); try { await q(sb.auth.updateUser({password: new FormData(e.target).get('p')})); e.target.reset(); flash('Password changed.'); } catch (err) { fail(err); }
   };
@@ -419,7 +439,7 @@ async function admAccounts(box) {
     <td>${p.is_admin ? '' : `<button class="${p.status === 'active' ? 'danger' : 'sec'}" data-st="${p.id}" data-v="${p.status === 'active' ? 'blocked' : 'active'}">${p.status === 'active' ? 'Block' : 'Unblock'}</button>`}</td></tr>`).join('')}</table></div>
     <p class="small muted">Blocked accounts can no longer see projects or download datasets.</p>`;
   document.getElementById('clf').onchange = e => { admAccounts.f = e.target.value; admAccounts(box); };
-  box.querySelectorAll('[data-cl]').forEach(i => i.onchange = async () => { try { i.value = i.value.trim().toUpperCase(); await q(sb.from('profiles').update({class_name: i.value}).eq('id', i.dataset.cl)); flash('Class updated.'); } catch (e) { fail(e); } });
+  box.querySelectorAll('[data-cl]').forEach(i => i.onchange = async () => { try { i.value = i.value.trim(); await q(sb.from('profiles').update({class_name: i.value}).eq('id', i.dataset.cl)); flash('Class updated.'); } catch (e) { fail(e); } });
   box.querySelectorAll('[data-cat]').forEach(s => s.onchange = async () => { try { await q(sb.from('profiles').update({category: s.value}).eq('id', s.dataset.cat)); flash('Category updated.'); } catch (e) { fail(e); } });
   box.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { try { await q(sb.from('profiles').update({status: b.dataset.v}).eq('id', b.dataset.st)); viewAdmin('accounts'); } catch (e) { fail(e); } });
 }
