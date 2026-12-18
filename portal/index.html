@@ -97,6 +97,8 @@ function wireClass(root) {
     s.onchange = () => { o.hidden = s.value !== '__other'; i.required = s.value === '__other'; if (!o.hidden) i.focus(); };
   });
 }
+const ghRepo = u => { const m = /^https?:\/\/github\.com\/([^\/]+\/[^\/#?]+)/i.exec(u || ''); return m ? 'https://github.com/' + m[1].replace(/\.git$/, '') : ''; };
+const ghUser = u => (u || '').trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//i, '').replace(/\/.*$/, '');
 const readClass = d => d.class_sel === '__other' ? (d.class_other || '').trim() : (d.class_sel || '');
 
 if (SUPABASE_URL.startsWith('__')) {
@@ -300,18 +302,20 @@ async function viewDatasets() {
       else if (me?.is_admin) act = '<button class="get" data-id="' + d.id + '">Download</button>';
       else if (!r) act = `<details><summary>Request access</summary><form class="req" data-id="${d.id}" data-t="${h(d.title)}" style="margin-top:10px">
           <label>How will you use this resource?<textarea name="purpose" required maxlength="1500" placeholder="Research project, thesis, course…"></textarea></label>
+          <label>Your GitHub username<input name="github" maxlength="60" placeholder="e.g. amine-bs" autocomplete="username" pattern="@?[A-Za-z0-9](?:[A-Za-z0-9\-]{0,38})" title="Your GitHub username, letters, digits and hyphens"><span class="small muted">Resources hosted on GitHub are private: you will be invited to the repository with this account. No account? Create one free at github.com.</span></label>
           <p class="small muted">${h(d.terms)}</p><label><input type="checkbox" name="ok" required> I accept these terms of use</label><button>Send request</button></form></details>`;
       else if (r.status === 'pending') act = `<span class="badge b-warn">Request pending</span> <button class="link small" data-wd="${r.id}">Withdraw</button>`;
       else if (r.status === 'rejected') act = `<span class="badge b-bad">Request declined</span>${r.admin_note ? ` <span class="small muted">${h(r.admin_note)}</span>` : ''}`;
-      else act = `<span class="badge b-ok">Access granted</span> <button class="get" data-id="${d.id}">Download</button>`;
+      else act = `<span class="badge b-ok">Access granted</span> <button class="get" data-id="${d.id}">Open / download</button>${r.github_username ? `<span class="small muted" style="flex-basis:100%">If this resource is on GitHub: accept the invitation GitHub sent to <b>@${h(r.github_username)}</b>, then open it while signed in to GitHub with that account.</span>` : ''}`;
       return `<div class="card"><h3>${h(d.title)}</h3><p class="small muted">${[d.size_label, d.license].filter(Boolean).map(h).join(' · ')}</p>
         ${d.description ? `<p>${h(d.description)}</p>` : ''}${d.citation ? `<cite><b>Please cite:</b> ${h(d.citation)}</cite>` : ''}<div class="actions">${act}</div></div>`;
     }).join('') : '<div class="card"><p class="muted">No dataset or code published yet.</p></div>');
   app.querySelectorAll('form.req').forEach(f => f.onsubmit = async e => {
     e.preventDefault(); const btn = f.querySelector('button'); busy(btn, true);
     try {
-      await q(sb.from('access_requests').insert({dataset_id: +f.dataset.id, user_id: me.id, purpose: new FormData(f).get('purpose'), accepted_terms: true}));
-      notify(`Access request: ${f.dataset.t} — ${me.full_name}`, {name: me.full_name, email: me.email, affiliation: me.affiliation, category: CAT[me.category], dataset: f.dataset.t, purpose: new FormData(f).get('purpose')});
+      const gh = ghUser(new FormData(f).get('github'));
+      await q(sb.from('access_requests').insert({dataset_id: +f.dataset.id, user_id: me.id, purpose: new FormData(f).get('purpose'), accepted_terms: true, github_username: gh}));
+      notify(`Access request: ${f.dataset.t} — ${me.full_name}`, {name: me.full_name, email: me.email, affiliation: me.affiliation, category: CAT[me.category], dataset: f.dataset.t, github: gh || '(none)', purpose: new FormData(f).get('purpose')});
       await viewDatasets(); flash('Request sent. You will see the decision here.');
     } catch (err) { fail(err); busy(btn, false); }
   });
@@ -340,15 +344,17 @@ async function viewAdmin(sub) {
 const person = p => p ? `<b>${h(p.full_name || '—')}</b>${p.class_name ? ` <span class="badge">${h(p.class_name)}</span>` : ''}<div class="small muted">${h(p.email)}${p.affiliation ? ' · ' + h(p.affiliation) : ''}${p.category ? ' · ' + CAT[p.category] : ''}</div>` : '—';
 
 async function admRequests(box) {
-  const rs = await q(sb.from('access_requests').select('*, profiles(full_name,email,affiliation,category,class_name), datasets(title)').order('created_at', {ascending: false}));
+  const rs = await q(sb.from('access_requests').select('*, profiles(full_name,email,affiliation,category,class_name), datasets(title, dataset_files(external_url))').order('created_at', {ascending: false}));
   rs.sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
   box.innerHTML = rs.length ? `<div class="tw"><table><tr><th>Requested by</th><th>Dataset / code</th><th>Purpose</th><th>Status</th><th></th></tr>${rs.map(r => {
-    const p = one(r.profiles), d = one(r.datasets);
-    const mail = `mailto:${encodeURIComponent(p?.email || '')}?subject=${encodeURIComponent('Dataset access: ' + (d?.title || ''))}&body=${encodeURIComponent(`Dear ${p?.full_name || ''},\n\nYour request to access the dataset "${d?.title || ''}" has been ${r.status}.\n${r.status === 'approved' ? 'You can now download it from the portal: ' + location.origin + location.pathname + '#datasets\n' : ''}\nBest regards,\nWafa Mefteh`)}`;
-    return `<tr><td>${person(p)}<div class="small muted">${fmtDT(r.created_at)}</div></td><td>${h(d?.title)}</td><td class="small">${h(r.purpose)}</td>
+    const p = one(r.profiles), d = one(r.datasets), repo = ghRepo(one(d?.dataset_files)?.external_url);
+    const gh = r.github_username ? `<div class="small" style="margin-top:4px">GitHub: <a href="https://github.com/${encodeURIComponent(r.github_username)}" target="_blank" rel="noopener">@${h(r.github_username)}</a></div>` : (repo ? '<div class="small b-warn" style="margin-top:4px">No GitHub username given</div>' : '');
+    const add = repo && r.status === 'approved' ? `<div class="small" style="margin-top:6px"><a href="${repo}/settings/access" target="_blank" rel="noopener">Add${r.github_username ? ' @' + h(r.github_username) : ''} on GitHub →</a></div>` : '';
+    const mail = `mailto:${encodeURIComponent(p?.email || '')}?subject=${encodeURIComponent('Access to ' + (d?.title || ''))}&body=${encodeURIComponent(`Dear ${p?.full_name || ''},\n\nYour request to access "${d?.title || ''}" has been ${r.status}.\n${r.status === 'approved' ? (repo ? 'GitHub will send you an invitation to the private repository' + (r.github_username ? ' (account @' + r.github_username + ')' : '') + '. Please accept it, then open it from the portal: ' : 'You can now download it from the portal: ') + location.origin + location.pathname + '#datasets\n' : ''}\nBest regards,\nWafa Mefteh`)}`;
+    return `<tr><td>${person(p)}${gh}<div class="small muted">${fmtDT(r.created_at)}</div></td><td>${h(d?.title)}</td><td class="small">${h(r.purpose)}</td>
       <td><span class="badge ${r.status === 'approved' ? 'b-ok' : r.status === 'rejected' ? 'b-bad' : 'b-warn'}">${r.status}</span>${r.decided_at ? `<div class="small muted">${fmtDate(r.decided_at)}</div>` : ''}</td>
       <td style="white-space:nowrap">${r.status !== 'approved' ? `<button data-a="approved" data-id="${r.id}">Approve</button> ` : ''}${r.status !== 'rejected' ? `<button class="danger" data-a="rejected" data-id="${r.id}">${r.status === 'approved' ? 'Revoke' : 'Reject'}</button>` : ''}
-      ${r.status !== 'pending' ? `<div class="small" style="margin-top:6px"><a href="${mail}">Email the decision</a></div>` : ''}</td></tr>`;
+      ${add}${r.status !== 'pending' ? `<div class="small" style="margin-top:6px"><a href="${mail}">Email the decision</a></div>` : ''}</td></tr>`;
   }).join('')}</table></div>` : '<div class="card muted">No requests yet.</div>';
   box.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
     let note = null;
