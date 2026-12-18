@@ -163,7 +163,7 @@ dialog .act button{background:transparent;color:var(--ink);border:1.5px solid va
 </style>
 <section id="code"><div class="wrap">
   <h2>Datasets &amp; Code</h2>
-  <p class="lead wide">Datasets produced in our work and the implementations behind the papers. Access is granted on request through the <a href="portal/#datasets">student &amp; dataset portal</a>: create an account, describe how you will use the data, and download it once your request is approved.</p>
+  <p class="lead wide">Datasets produced in our work and the implementations behind the papers. Access to both is granted on request through the <a href="portal/#datasets">portal</a>: create an account, describe how you will use the dataset or code, and download it once your request is approved.</p>
   <div class="grid" id="repogrid"></div>
 </div></section>
 
@@ -403,7 +403,7 @@ const phd=[
  ['Hichem Dachraoui','Integrity and robustness of AI systems through adaptive defense and geolocation of sophisticated manipulation','2nd year',0]
 ];
 document.getElementById('projgrid').innerHTML=projects.map(([n,f,r,d])=>`<div class="card"><h3>${n}</h3><p>${f}</p><p class="role-line"><strong>${r}</strong></p><p>${d}</p></div>`).join('');
-document.getElementById('repogrid').innerHTML=repos.map(([s,n,d,m])=>`<div class="card repo"><h3>${n}</h3><p>${d}</p><div class="meta">${m.map(x=>`<span>${x}</span>`).join('')}</div><a class="btn" href="portal/#datasets">Request access</a><span class="soon">via the student &amp; dataset portal</span></div>`).join('');
+document.getElementById('repogrid').innerHTML=repos.map(([s,n,d,m])=>`<div class="card repo"><h3>${n}</h3><p>${d}</p><div class="meta">${m.map(x=>`<span>${x}</span>`).join('')}</div><a class="btn" href="portal/#datasets">Request access</a><span class="soon">via the portal</span></div>`).join('');
 // Citation counts from Google Scholar, e.g. {'J2':25,'C3':4}; papers not listed show no count
 const CITES={};
 const list=document.getElementById('publist');
