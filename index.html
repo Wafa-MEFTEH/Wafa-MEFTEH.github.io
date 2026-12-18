@@ -40,15 +40,16 @@ nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
 <nav><div class="wrap"><b>Wafa Mefteh</b><a href="#research">Research</a><a href="#projects">R&amp;D Projects</a><a href="#code">Datasets &amp; Code</a><a href="#publications">Publications</a><a href="#supervision">Supervision</a><a href="#teaching">Teaching</a><a href="#contact">Contact</a><a href="portal/">Portal</a><a class="lang" href="ar/" lang="ar" hreflang="ar">العربية</a></div></nav>
 
 <style>
-.hero{background:var(--pur);color:#fff;padding:56px 0 0;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:end}
-.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero{background:var(--pur);color:#fff;padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:48px;align-items:start}
+.hero h1{font-size:clamp(30px,3.6vw,48px)}
+.hero h1 .nm{white-space:nowrap}
 .hero h1 .ctry{font-size:.5em;font-weight:600;color:#e6d6f0;white-space:nowrap}
 .hero h1 .flag{height:.8em;width:auto;vertical-align:-.08em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.5)}
 .hero .role{font-size:19px;margin:16px 0 6px;color:#f3e7fa}
 .hero .aff{color:#d9c6e6;margin:0 0 26px}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
-.logos{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+.logos{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:0}
 .logo{display:flex;align-items:center;gap:10px;background:#fff;border:0;border-radius:10px;padding:8px 14px 8px 8px;cursor:pointer;font:inherit;font-weight:600;color:var(--pur);min-height:64px}
 .logo img{height:48px;width:48px;object-fit:contain}
 .logo:hover,.logo:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -56,8 +57,8 @@ nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.15);outline:none}
 .links a.alt{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
 .links a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .photo{justify-self:end;position:relative;width:min(340px,100%)}
-.photo::before{content:"";position:absolute;inset:28px -40px 0 28px;background:var(--gold);border-radius:12px 12px 0 0}
-.photo img{position:relative;display:block;width:100%;aspect-ratio:304/372;object-fit:cover;border-radius:12px 12px 0 0}
+.photo::before{content:"";position:absolute;inset:28px -28px -28px 28px;background:var(--gold);border-radius:12px}
+.photo img{position:relative;display:block;width:100%;aspect-ratio:304/372;object-fit:cover;border-radius:12px}
 .band{height:10px;background:var(--gold)}
 .info{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1.5px solid var(--gold);border-radius:999px;padding:2px 12px;margin:2px 0;cursor:pointer;min-height:32px}
 .info::after{content:" ⓘ";font-weight:400;opacity:.85}
@@ -76,15 +77,15 @@ dialog .act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;paddin
 dialog .act a,dialog .act button{min-height:44px;padding:0 18px;border-radius:8px;font:inherit;font-weight:600;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
 dialog .act a{background:var(--pur);color:#fff}dialog .act a[hidden]{display:none}
 dialog .act button{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.photo{justify-self:start;width:220px}.logos{margin-bottom:24px}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.photo{justify-self:start;width:220px}.logos{margin-bottom:24px}.hero h1 .nm{white-space:normal}}
 </style>
 <header class="hero">
   <div class="wrap">
     <div>
-      <h1>Dr. Prof. Wafa MEFTEH <span class="ctry">(Tunisia) <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="🇹🇳"><rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="5" fill="#fff"/><circle cx="15.6" cy="10" r="3.75" fill="#E70013"/><circle cx="16.6" cy="10" r="3" fill="#fff"/><polygon fill="#E70013" points="15.2,10 18.4,8.9 16.4,11.7 16.4,8.3 18.4,11.1"/></svg></span></h1>
+      <h1><span class="nm">Dr. Prof. Wafa MEFTEH</span> <span class="ctry">(Tunisia) <svg class="flag" viewBox="0 0 30 20" role="img" aria-label="🇹🇳"><rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="5" fill="#fff"/><circle cx="15.6" cy="10" r="3.75" fill="#E70013"/><circle cx="16.6" cy="10" r="3" fill="#fff"/><polygon fill="#E70013" points="15.2,10 18.4,8.9 16.4,11.7 16.4,8.3 18.4,11.1"/></svg></span></h1>
       <p class="role">PhD in Computer Science and Artificial Intelligence</p>
-      <p class="role">Researcher and Lecturer in Computer Science and Artificial Intelligence · Head of the <button type="button" class="info" data-i="aiscs">AISCS</button> team at <button type="button" class="info" data-i="risc">RISC Laboratory</button></p>
-      <p class="aff">Department of Information and Communication Technologies · <button type="button" class="info" data-i="enit">ENIT</button> · <button type="button" class="info" data-i="utm">University of Tunis El Manar</button></p>
+      <p class="role">Researcher and Lecturer in Computer Science and Artificial Intelligence · Head of the <button type="button" class="info" data-i="aiscs">AISCS</button> team at RISC Laboratory</p>
+      <p class="aff">Department of Information and Communication Technologies · ENIT · University of Tunis El Manar</p>
       <div class="links">
         <a href="https://github.com/Wafa-MEFTEH">GitHub</a>
         <a class="alt" href="https://scholar.google.com/citations?user=jfGEMFwAAAAJ&amp;hl=fr">Google Scholar</a>
