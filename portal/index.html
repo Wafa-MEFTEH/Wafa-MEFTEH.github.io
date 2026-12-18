@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#15101b);--soft:light-dark(#f5f1f8,#211a2a);--ink:light-dark(#1d1724,#efe9f4);--mute:light-dark(#5b5266,#b9aec6);--pur:#5E2C7E;--purd:light-dark(#5E2C7E,#c9a3e6);--gold:#E8B12A;--line:light-dark(#e3dbea,#33293f);--ok:light-dark(#1d7a3a,#7fd69a);--warn:light-dark(#a35a00,#f2b866);--bad:light-dark(#b3261e,#ff9b92)}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
 h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.15;margin:0}
 a{color:var(--purd)}
@@ -65,6 +66,7 @@ cite{font-style:normal;font-size:13px;display:block;background:var(--soft);paddi
 <header><div class="in"><b>Dr. Wafa Mefteh<small>Student &amp; dataset portal</small></b><span id="who"></span><a href="../">← Main website</a></div></header>
 <nav class="tabs" id="tabs"></nav>
 <main id="app"><p class="muted">Loading…</p></main>
+<datalist id="classes"><option value="1AINFO"><option value="2AINFO"><option value="3AINFO"><option value="DASIC2027"><option value="DASIC2028"><option value="Research Master"><option value="PhD"></datalist>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -157,6 +159,7 @@ function viewSignin(mode = 'in') {
           <option value="student">A student supervised by Dr. Mefteh (PhD, Master, PFE, PFA)</option>
           <option value="team">A member of the AISCS team / RISC Laboratory</option>
           <option value="external">An external researcher (dataset access)</option></select></label>
+        <label id="clw">Class<input name="class_name" maxlength="40" placeholder="e.g. 2AINFO, DASIC2027" list="classes"></label>
         <label>Institution / affiliation<input name="affiliation" maxlength="200" autocomplete="organization"></label>` : ''}
       <label>Email<input name="email" type="email" required autocomplete="email"></label>
       ${mode !== 'reset' ? `<label>Password<input name="password" type="password" required minlength="8" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}"></label>` : ''}
@@ -167,6 +170,8 @@ function viewSignin(mode = 'in') {
     <p class="small muted">Students: create an account with the email you use at your institution. Dr. Mefteh will then add you to your project.</p></div>`;
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => viewSignin(b.dataset.m));
   const fp = document.getElementById('fp'); if (fp) fp.onclick = () => viewSignin('reset');
+  const cs = app.querySelector('select[name=category]'), clw = document.getElementById('clw');
+  if (cs && clw) { const t = () => { clw.hidden = cs.value !== 'student'; clw.querySelector('input').required = cs.value === 'student'; }; cs.onchange = t; t(); }
   document.getElementById('f').onsubmit = async e => {
     e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const btn = e.target.querySelector('button[type=submit]'); busy(btn, true);
     try {
@@ -174,8 +179,8 @@ function viewSignin(mode = 'in') {
         await q(sb.auth.signInWithPassword({email: d.email, password: d.password}));
       } else if (mode === 'up') {
         const r = await q(sb.auth.signUp({email: d.email, password: d.password,
-          options: {emailRedirectTo: base, data: {full_name: d.full_name, affiliation: d.affiliation, category: d.category}}}));
-        notify(`New account: ${d.full_name} (${CAT[d.category]})`, {name: d.full_name, email: d.email, affiliation: d.affiliation, category: CAT[d.category]});
+          options: {emailRedirectTo: base, data: {full_name: d.full_name, affiliation: d.affiliation, category: d.category, class_name: d.category === 'student' ? (d.class_name || '') : ''}}}));
+        notify(`New account: ${d.full_name} (${CAT[d.category]}${d.category === 'student' && d.class_name ? ', ' + d.class_name.toUpperCase() : ''})`, {name: d.full_name, email: d.email, affiliation: d.affiliation, category: CAT[d.category], class: d.category === 'student' ? d.class_name : ''});
         if (!r.session) { app.innerHTML = `<div class="auth"><div class="card"><h3>Check your email</h3><p>We sent a confirmation link to <b>${h(d.email)}</b>. Click it to activate your account, then sign in.</p></div></div>`; }
       } else {
         await q(sb.auth.resetPasswordForEmail(d.email, {redirectTo: base}));
@@ -195,10 +200,11 @@ function viewNewPassword() {
 async function viewAccount() {
   app.innerHTML = `<div class="card" style="max-width:560px"><h3>My account</h3><p class="muted small">${h(me.email)} · ${CAT[me.category] || ''}${me.is_admin ? ' · Administrator' : ''}</p>
     <form id="f"><label>Full name<input name="full_name" value="${h(me.full_name)}" required maxlength="120"></label>
+    ${me.category === 'student' ? `<label>Class<input name="class_name" value="${h(me.class_name || '')}" maxlength="40" placeholder="e.g. 2AINFO, DASIC2027" list="classes"></label>` : ''}
     <label>Institution / affiliation<input name="affiliation" value="${h(me.affiliation)}" maxlength="200"></label><button>Save</button></form>
     <details><summary>Change password</summary><form id="pw" style="margin-top:10px"><label>New password<input name="p" type="password" minlength="8" required autocomplete="new-password"></label><button class="sec">Change password</button></form></details></div>`;
   document.getElementById('f').onsubmit = async e => {
-    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if ('class_name' in d) d.class_name = d.class_name.trim().toUpperCase();
     try { await q(sb.from('profiles').update(d).eq('id', me.id)); await loadMe(); drawTabs('account'); flash('Saved.'); } catch (err) { fail(err); }
   };
   document.getElementById('pw').onsubmit = async e => {
@@ -311,10 +317,10 @@ async function viewAdmin(sub) {
   const box = document.getElementById('adm');
   await ({requests: admRequests, reports: admReports, projects: admProjects, accounts: admAccounts, datasets: admDatasets, downloads: admDownloads}[sub] || admRequests)(box);
 }
-const person = p => p ? `<b>${h(p.full_name || '—')}</b><div class="small muted">${h(p.email)}${p.affiliation ? ' · ' + h(p.affiliation) : ''}${p.category ? ' · ' + CAT[p.category] : ''}</div>` : '—';
+const person = p => p ? `<b>${h(p.full_name || '—')}</b>${p.class_name ? ` <span class="badge">${h(p.class_name)}</span>` : ''}<div class="small muted">${h(p.email)}${p.affiliation ? ' · ' + h(p.affiliation) : ''}${p.category ? ' · ' + CAT[p.category] : ''}</div>` : '—';
 
 async function admRequests(box) {
-  const rs = await q(sb.from('access_requests').select('*, profiles(full_name,email,affiliation,category), datasets(title)').order('created_at', {ascending: false}));
+  const rs = await q(sb.from('access_requests').select('*, profiles(full_name,email,affiliation,category,class_name), datasets(title)').order('created_at', {ascending: false}));
   rs.sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
   box.innerHTML = rs.length ? `<div class="tw"><table><tr><th>Requested by</th><th>Dataset</th><th>Purpose</th><th>Status</th><th></th></tr>${rs.map(r => {
     const p = one(r.profiles), d = one(r.datasets);
@@ -332,12 +338,12 @@ async function admRequests(box) {
 }
 
 async function admReports(box) {
-  const rs = await q(sb.from('reports').select('*, profiles(full_name,email), projects(title,kind), deadlines(title,due_at)').order('created_at', {ascending: false}));
+  const rs = await q(sb.from('reports').select('*, profiles(full_name,email,class_name), projects(title,kind), deadlines(title,due_at)').order('created_at', {ascending: false}));
   box.innerHTML = rs.length ? rs.map(r => {
     const p = one(r.profiles), pr = one(r.projects), dl = one(r.deadlines);
     const late = dl && new Date(r.created_at) > new Date(dl.due_at);
     return `<div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 style="flex:1">${h(r.file_name)}</h3>${r.status === 'reviewed' ? '<span class="badge b-ok">Reviewed</span>' : '<span class="badge b-warn">To review</span>'}</div>
-      <p class="small muted" style="margin:0">${h(p?.full_name)} · <span class="badge">${h(pr?.kind)}</span> ${h(pr?.title)} · ${dl ? 'Deadline: ' + h(dl.title) + ' · ' : ''}Sent ${fmtDT(r.created_at)} ${late ? '<span class="badge b-bad">Late</span>' : ''}</p>
+      <p class="small muted" style="margin:0">${h(p?.full_name)}${p?.class_name ? ' (' + h(p.class_name) + ')' : ''} · <span class="badge">${h(pr?.kind)}</span> ${h(pr?.title)} · ${dl ? 'Deadline: ' + h(dl.title) + ' · ' : ''}Sent ${fmtDT(r.created_at)} ${late ? '<span class="badge b-bad">Late</span>' : ''}</p>
       ${r.note ? `<p class="small">“${h(r.note)}”</p>` : ''}
       <div class="actions"><button class="sec" data-dl="${h(r.file_path)}" data-n="${h(r.file_name)}">Download</button></div>
       <form class="rev" data-id="${r.id}" style="margin-top:12px"><label>Feedback to the student<textarea name="feedback">${h(r.feedback || '')}</textarea></label>
@@ -356,10 +362,11 @@ async function admReports(box) {
 async function admProjects(box) {
   const [ps, people] = await Promise.all([
     q(sb.from('projects').select('*, project_members(user_id), deadlines(*)').order('created_at', {ascending: false})),
-    q(sb.from('profiles').select('id,full_name,email,category').order('full_name'))]);
+    q(sb.from('profiles').select('id,full_name,email,category,class_name').order('full_name'))]);
   const name = id => { const p = people.find(x => x.id === id); return p ? (p.full_name || p.email) : '?'; };
   const studs = people.filter(p => p.id !== me.id);
-  const checks = (sel = []) => `<div class="checks">${studs.length ? studs.map(p => `<label><input type="checkbox" name="m" value="${p.id}" ${sel.includes(p.id) ? 'checked' : ''}>${h(p.full_name || p.email)} <span class="muted small">${h(p.email)} · ${CAT[p.category]}</span></label>`).join('') : '<span class="muted small">No accounts yet. Students must first create an account on the portal.</span>'}</div>`;
+  const clsList = [...new Set(studs.map(p => p.class_name).filter(Boolean))].sort();
+  const checks = (sel = []) => `${clsList.length ? `<select class="cf" style="margin:4px 0"><option value="">All classes</option>${clsList.map(c => `<option>${h(c)}</option>`).join('')}</select>` : ''}<div class="checks">${studs.length ? studs.map(p => `<label data-cls="${h(p.class_name || '')}"><input type="checkbox" name="m" value="${p.id}" ${sel.includes(p.id) ? 'checked' : ''}>${h(p.full_name || p.email)} <span class="muted small">${p.class_name ? h(p.class_name) + ' · ' : ''}${h(p.email)} · ${CAT[p.category]}</span></label>`).join('') : '<span class="muted small">No accounts yet. Students must first create an account on the portal.</span>'}</div>`;
   const kinds = ['PhD', 'Master', 'PFE', 'PFA2', 'PFA1', 'Other'];
   box.innerHTML = `<details class="card" ${ps.length ? '' : 'open'}><summary>New project</summary><form id="np" style="margin-top:12px">
       <label>Title<input name="title" required></label>
@@ -380,6 +387,7 @@ async function admProjects(box) {
           <label>Description<textarea name="description">${h(p.description)}</textarea></label><label>Students${checks(mem)}</label>
           <div class="actions"><button>Save</button><button type="button" class="danger" data-delp="${p.id}">Delete project</button></div></form></details></div>`;
     }).join('');
+  box.querySelectorAll('select.cf').forEach(s => s.onchange = () => s.nextElementSibling.querySelectorAll('label[data-cls]').forEach(l => l.hidden = !!s.value && l.dataset.cls !== s.value && !l.querySelector('input').checked));
   const members = f => [...f.querySelectorAll('input[name=m]:checked')].map(i => i.value);
   const fields = f => { const d = Object.fromEntries(new FormData(f)); delete d.m; return d; };
   document.getElementById('np').onsubmit = async e => {
@@ -401,12 +409,17 @@ async function admProjects(box) {
 }
 
 async function admAccounts(box) {
-  const ps = await q(sb.from('profiles').select('*, project_members(project_id, projects(title))').order('created_at', {ascending: false}));
-  box.innerHTML = `<div class="tw"><table><tr><th>Name</th><th>Category</th><th>Projects</th><th>Created</th><th>Status</th></tr>${ps.map(p => `<tr><td>${person({...p, category: null})}</td>
+  const all = await q(sb.from('profiles').select('*, project_members(project_id, projects(title))').order('created_at', {ascending: false}));
+  const cls = [...new Set(all.map(p => p.class_name).filter(Boolean))].sort();
+  const ps = admAccounts.f ? all.filter(p => admAccounts.f === '—' ? !p.class_name : p.class_name === admAccounts.f) : all;
+  box.innerHTML = `<div class="actions" style="margin:0 0 12px"><label style="margin:0;min-width:220px">Filter by class<select id="clf"><option value="">All accounts (${all.length})</option>${cls.map(c => `<option ${c === admAccounts.f ? 'selected' : ''}>${h(c)}</option>`).join('')}<option value="—" ${admAccounts.f === '—' ? 'selected' : ''}>No class</option></select></label></div>
+    <div class="tw"><table><tr><th>Name</th><th>Class</th><th>Category</th><th>Projects</th><th>Created</th><th>Status</th></tr>${ps.map(p => `<tr><td>${person({...p, category: null, class_name: null})}</td><td><input data-cl="${p.id}" value="${h(p.class_name || '')}" maxlength="40" placeholder="—" list="classes" style="margin:0;width:120px"></td>
     <td>${p.is_admin ? 'Administrator' : `<select data-cat="${p.id}" style="margin:0">${Object.entries(CAT).map(([k, t]) => `<option value="${k}" ${k === p.category ? 'selected' : ''}>${t}</option>`).join('')}</select>`}</td>
     <td class="small">${(p.project_members || []).map(m => h(one(m.projects)?.title)).join('<br>') || '<span class="muted">—</span>'}</td><td class="small">${fmtDate(p.created_at)}</td>
     <td>${p.is_admin ? '' : `<button class="${p.status === 'active' ? 'danger' : 'sec'}" data-st="${p.id}" data-v="${p.status === 'active' ? 'blocked' : 'active'}">${p.status === 'active' ? 'Block' : 'Unblock'}</button>`}</td></tr>`).join('')}</table></div>
     <p class="small muted">Blocked accounts can no longer see projects or download datasets.</p>`;
+  document.getElementById('clf').onchange = e => { admAccounts.f = e.target.value; admAccounts(box); };
+  box.querySelectorAll('[data-cl]').forEach(i => i.onchange = async () => { try { i.value = i.value.trim().toUpperCase(); await q(sb.from('profiles').update({class_name: i.value}).eq('id', i.dataset.cl)); flash('Class updated.'); } catch (e) { fail(e); } });
   box.querySelectorAll('[data-cat]').forEach(s => s.onchange = async () => { try { await q(sb.from('profiles').update({category: s.value}).eq('id', s.dataset.cat)); flash('Category updated.'); } catch (e) { fail(e); } });
   box.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => { try { await q(sb.from('profiles').update({status: b.dataset.v}).eq('id', b.dataset.st)); viewAdmin('accounts'); } catch (e) { fail(e); } });
 }
